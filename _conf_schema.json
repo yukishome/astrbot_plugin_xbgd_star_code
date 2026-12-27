@@ -93,5 +93,17 @@
     "type": "int",
     "default": 0,
     "hint": "填 0 跟随寄售显示条数；正整数独立设置。"
+  },
+  "flower_enabled": {
+    "type": "bool",
+    "default": true,
+    "description": "花卉 · 群聊 @ 杂交配方图",
+    "hint": "只处理明确 @ 机器人的群消息。图片在本地读取，无需模型。"
+  },
+  "flower_bare": {
+    "type": "bool",
+    "default": true,
+    "description": "花卉 · 只发花名也返回配方图",
+    "hint": "关闭后需要附带杂交、自交、培育、怎么配等关键词。"
   }
 }

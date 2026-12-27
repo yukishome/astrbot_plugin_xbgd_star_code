@@ -10,6 +10,14 @@
 
 快捷查询、订阅、取消和提醒都由插件直接处理，无需配置大模型。另提供可选的 AI 查询工具。
 
+## 花卉杂交图
+
+群内直接 @ 机器人，发送「月季」「黑绒月季怎么配」「星漫风铃草杂交」或「花卉图鉴」。同种花只返回一张全系配方图，一次最多展示三个花种，更多时显示总览。明确查询星空码、寄售或蹲守的消息由原功能处理。设置中可以关闭单发花名匹配。
+
+配方参考[星布谷地 BWIKI 杂交](https://wiki.biligame.com/xbgd/杂交)，与 [Planet-Plugin 花卉数据](https://github.com/Petitopia/Planet-Plugin/blob/main/resources/data-full/flowers.json) 交叉核对。部分资料名称有差异，图中优先使用 BWIKI 名称。修改 flowers.json 后在装有 Pillow 和 Noto Sans CJK 的环境运行 python build_flowers.py。日常发送直接读取 flower_cards，无需联网。
+
+<img src="flower_cards/月季.png" width="500" alt="月季杂交配方示例" />
+
 ## 群聊指令
 
 在群中先 @ 机器人，再发送下表中的内容。每次指定一种物品。
@@ -90,6 +98,10 @@ python -m pytest -q data/plugins/astrbot_plugin_xbgd_star_code/test_plugin.py
 ```
 
 ## 更新记录
+
+### 1.5.0
+
+新增群聊花卉查询，收录 13 个花种、87 个花名和 49 条配方。随插件提供 14 张本地图片，支持单独关闭花名匹配或整个花卉功能。
 
 ### 1.4.2
 

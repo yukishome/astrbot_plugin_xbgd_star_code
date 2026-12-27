@@ -21,6 +21,7 @@ from astrbot.api import AstrBotConfig, logger
 from astrbot.api.event import AstrMessageEvent, filter
 from astrbot.api.star import Context, Star, StarTools, register
 
+from .flowers import ROOT as FLOWER_ROOT, match_flowers
 from .watch import WATCH_PREFIX, WatchMixin
 
 PLUGIN_NAME = "astrbot_plugin_xbgd_star_code"
@@ -153,8 +154,8 @@ def _is_direct_query_message(message: str, words=QUALITY_WORDS, purple=True) -> 
 @register(
     PLUGIN_NAME,
     "pop",
-    "双站查询格连商店和寄售星空码，去重、排序并过滤售罄。支持紫色品质联查和 QQ 群限时蹲守，新码在原群 @ 发起人。可配置数据源、显示、品质和提醒频率，快捷指令无需 AI。",
-    "1.4.2",
+    "双站查询格连商店和寄售星空码，去重、排序并过滤售罄。支持紫色品质联查和 QQ 群限时蹲守，新码在原群 @ 发起人。可配置数据源、显示、品质和提醒频率，群聊 @ 机器人可按花名查询本地杂交配方图，快捷指令无需 AI。",
+    "1.5.0",
 )
 class XbgdStarCodePlugin(WatchMixin, Star):
     """双站查询、寄售筛选和 QQ 群提醒。"""
@@ -1128,6 +1129,29 @@ class XbgdStarCodePlugin(WatchMixin, Star):
 
     async def terminate(self):
         await self._stop_watch()
+
+    @filter.event_message_type(filter.EventMessageType.GROUP_MESSAGE, priority=110)
+    async def flower_query(self, event: AstrMessageEvent):
+        """群内实际 @ 本机器人时，优先用本地花卉图答复。"""
+        if not self._option("flower_enabled", True) or event.is_private_chat():
+            return
+        bot = str(event.get_self_id())
+        if str(event.get_sender_id()) == bot:
+            return
+        if not any(isinstance(c, Comp.At) and str(c.qq) == bot for c in event.get_messages()):
+            return
+        text = self._get_current_message_text(event)
+        cards = match_flowers(text, self._option("flower_bare", True))
+        if not cards:
+            return
+        # 当前 AstrBot 的 process_stage 仅在 not event.call_llm 时进入默认模型。
+        event.should_call_llm(True)
+        event.stop_event()
+        paths = [FLOWER_ROOT / (name + ".png") for name in cards]
+        if all(path.is_file() for path in paths):
+            yield event.chain_result([Comp.Image.fromFileSystem(str(path.resolve())) for path in paths])
+        else:
+            yield event.plain_result("花卉配方图缺失，请管理员检查插件文件。")
 
     @filter.regex(WATCH_PREFIX, priority=100)
     async def group_watch(self, event: AstrMessageEvent):
